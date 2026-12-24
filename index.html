@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="みえアナ">
+  <title>みえアナ</title>
+
+  <!-- GA4 Tracking Code -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WXBP6CPKLP');
+  </script>
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --header-a: #0f3d5e;
+      --header-b: #134e4a;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --blue: #0369a1;
+      --amber: #b45309;
+      --red: #dc2626;
+      --body-size: 0.94rem;
+      --headline-size: 1.02rem;
+    }
+
+    body.large-text {
+      --body-size: 1.15rem;
+      --headline-size: 1.24rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* ヘッダー */
+    header {
+      background: linear-gradient(135deg, var(--header-a) 0%, var(--header-b) 100%);
+      color: #fff;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.69rem;
+      color: #99f6e4;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ver-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-header.active {
+      background: #fde047;
+      color: #0f172a;
+      border-color: #fde047;
+    }
+
+    /* 管理者モードバナー（隠し起動時のみ表示） */
+    .admin-bar {
+      display: none;
+      background: #7f1d1d;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .admin-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-admin-mini {
+      background: #dc2626;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-admin-mini.exit {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 12px 40px;
+    }
+
+    /* デモバナー */
+    .demo-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #78350f;
+    }
+
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-demo {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* メインモード切替タブ */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mode-tab {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
+    }
+
+    .mode-tab.speak-tab.active {
+      border-color: #0369a1;
+      background: #f0f9ff;
+      color: #075985;
+      box-shadow: 0 2px 8px rgba(3, 105, 161, 0.14);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 地図コントロールバー */
+    .map-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .count-pill {
+      background: #ccfbf1;
+      color: #115e59;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mini.on {
+      background: #ccfbf1;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Leaflet地図 */
+    #main-map {
+      width: 100%;
+      height: 310px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      z-index: 1;
+    }
+
+    #pin-map {
+      width: 100%;
+      height: 220px;
+      border-radius: 10px;
+      border: 1.5px solid #93c5fd;
+      margin-top: 8px;
+      z-index: 1;
+    }
+
+    /* 地図上のカスタム吹き出しピン */
+    .map-bubble-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 2.5px solid #0f766e;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-bubble-pin.cat-train { border-color: #0369a1; background: #f0f9ff; }
+    .map-bubble-pin.cat-event { border-color: #b45309; background: #fffbeb; }
+    .map-bubble-pin.cat-alert { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .map-bubble-pin.cat-info  { border-color: #0f766e; background: #f0fdfa; }
+
+    .map-note {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 近くのアナウンス一覧 */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .post-card {
+      border: 2px solid #e2e8f0;
+      border-left-width: 6px;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+    }
+
+    .post-card.cat-train { border-left-color: #0369a1; }
+    .post-card.cat-event { border-left-color: #d97706; }
+    .post-card.cat-alert { border-left-color: #dc2626; background: #fffafa; }
+    .post-card.cat-info  { border-left-color: #0f766e; }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+    }
+
+    .meta-tags {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 800;
+      font-size: 0.7rem;
+    }
+
+    .cat-badge.train { background: #e0f2fe; color: #075985; }
+    .cat-badge.event { background: #fef3c7; color: #92400e; }
+    .cat-badge.alert { background: #fee2e2; color: #991b1b; }
+    .cat-badge.info  { background: #ccfbf1; color: #115e59; }
+
+    .place-tag {
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 800;
+      font-size: 0.7rem;
+    }
+
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ttl-pill {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.69rem;
+      font-weight: 800;
+    }
+
+    .ttl-pill.soon {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .post-headline {
+      font-size: var(--headline-size);
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+
+    .post-body {
+      font-size: var(--body-size);
+      color: #1e293b;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .raw-details {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .raw-details summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .raw-details p {
+      margin: 4px 0 0;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-radius: 6px;
+    }
+
+    .post-footer {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .post-time {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-card-act {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .btn-card-act.self-del {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+    }
+
+    .btn-card-act.admin-del {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    /* 話す画面 */
+    #speak-section {
+      display: none;
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #0f3d5e;
+      margin: 0 0 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-num {
+      background: #0f3d5e;
+      color: #fff;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .loc-mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill-choice {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill-choice.active {
+      background: #e0f2fe;
+      border-color: #0369a1;
+      color: #075985;
+    }
+
+    .loc-status {
+      font-size: 0.74rem;
+      color: #334155;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .text-input:focus, .speech-textarea:focus {
+      border-color: #0369a1;
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
+    }
+
+    /* マイクボタン */
+    .mic-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7 0%, #0f766e 100%);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      transition: transform 0.1s ease;
+    }
+
+    .mic-btn:active {
+      transform: scale(0.99);
+    }
+
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.42);
+      animation: micPulse 1.2s infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+
+    .speech-status {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      min-height: 1.2em;
+    }
+
+    .speech-textarea {
+      width: 100%;
+      min-height: 115px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .textarea-foot {
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .option-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn-send {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 10px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1.5px solid #34d399;
+      color: #065f46;
+    }
+
+    .feedback-box.ng {
+      display: block;
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      color: #991b1b;
+    }
+
+    .feedback-box.info {
+      display: block;
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      color: #075985;
+    }
+
+    .app-disclaimer {
+      text-align: center;
+      font-size: 0.69rem;
+      color: #94a3b8;
+      line-height: 1.55;
+      margin-top: 12px;
+      padding: 0 6px;
+    }
+
+    /* Leafletポップアップの文字サイズ調整 */
+    .leaflet-popup-content {
+      font-family: inherit;
+      margin: 10px 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand" id="brand-area" title="みえアナ">
+      <h1>📢 みえアナ</h1>
+      <span class="brand-sub">見えるアナウンス地図</span>
+      <span class="ver-tag">v1.0</span>
+    </div>
+    <button type="button" class="btn-header" id="btn-font-size">🔤 文字：標準</button>
+  </div>
+</header>
+
+<!-- 管理者隠し削除モードバー -->
+<div class="admin-bar" id="admin-bar">
+  <div class="admin-bar-inner">
+    <span>🛡️ 管理者削除モード稼働中</span>
+    <div class="admin-actions">
+      <button type="button" class="btn-admin-mini" id="btn-admin-clear-all">全件削除</button>
+      <button type="button" class="btn-admin-mini exit" id="btn-admin-exit">解除</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- 未設定時のデモ確認バナー -->
+  <div class="demo-banner" id="demo-banner">
+    <div class="demo-row">
+      <span>🔧 GAS URLが未設定です。本番接続前にデモデータで地図・音声認識・AI審査の動作を体験できます。</span>
+      <button type="button" class="btn-demo" id="btn-load-demo">🧪 デモデータで体験</button>
+    </div>
+  </div>
+
+  <!-- モード切替タブ -->
+  <div class="mode-tabs">
+    <button type="button" class="mode-tab active" id="tab-view">👀 見る（地図・一覧）</button>
+    <button type="button" class="mode-tab speak-tab" id="tab-speak">🎙️ 話す（アナウンス）</button>
+  </div>
+
+  <!-- =========================================================
+       見る画面（地図＋近くのアナウンス一覧）
+       ========================================================= -->
+  <section id="view-section">
+    <div class="card">
+      <div class="map-toolbar">
+        <div class="toolbar-left">
+          <span>🗺️ アナウンス地図</span>
+          <span class="count-pill" id="active-count-pill">0件</span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn-mini" id="btn-basemap">🗺️ 淡色</button>
+          <button type="button" class="btn-mini" id="btn-locate">📍 現在地</button>
+          <button type="button" class="btn-mini on" id="btn-autorefresh">🔄 自動20秒</button>
+          <button type="button" class="btn-mini" id="btn-refresh">更新</button>
+        </div>
+      </div>
+
+      <div id="main-map"></div>
+
+      <div class="map-note">
+        <span id="gps-note">📍 位置情報を取得中...</span>
+        <span id="last-updated-note"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>📋 近くのアナウンス（近い順）</h2>
+        <span style="font-size:0.71rem;color:var(--muted);">期限が来ると自動で消えます</span>
+      </div>
+      <div class="post-list" id="post-list">
+        <div class="empty-box">📡 アナウンスを読み込んでいます...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       話す画面（アナウンス発信）
+       ========================================================= -->
+  <section id="speak-section">
+    <!-- Step 1: 場所 -->
+    <div class="card">
+      <div class="step-label"><span class="step-num">1</span> 放送する場所を決める</div>
+      <div class="loc-mode-row">
+        <button type="button" class="pill-choice active" id="btn-loc-gps">📍 GPS現在地</button>
+        <button type="button" class="pill-choice" id="btn-loc-pin">📌 地図で場所を固定</button>
+      </div>
+      <div class="loc-status">
+        <span id="speak-loc-text">📍 現在地を取得しています...</span>
+        <button type="button" class="btn-mini" id="btn-relocate-speak">再取得</button>
+      </div>
+      <div id="pin-map-wrap" style="display:none;">
+        <div style="font-size:0.72rem;color:#0369a1;font-weight:700;">
+          👆 駅ホームや会場など、放送する場所を地図上でタップしてピンを置いてください（屋内・地下でもズレません）
+        </div>
+        <div id="pin-map"></div>
+      </div>
+      <div style="margin-top:8px;">
+        <input
+          type="text"
+          id="place-name-input"
+          class="text-input"
+          maxlength="40"
+          placeholder="場所メモ（任意・例：福井駅 2番ホーム、本部テント）"
+        >
+      </div>
+    </div>
+
+    <!-- Step 2: 音声認識 -->
+    <div class="card">
+      <div class="step-label"><span class="step-num">2</span> マイクに向かって話す（手入力も可）</div>
+      <button type="button" class="mic-btn" id="btn-mic">🎙️ タップして話し始める</button>
+      <div class="speech-status" id="speech-status">
+        アナウンス時にスマホを口元に近づけると認識精度が上がります
+      </div>
+      <textarea
+        id="speech-text"
+        class="speech-textarea"
+        maxlength="400"
+        placeholder="ここに音声認識された文字が入ります。キーボード入力や手直しもそのままできます。"
+      ></textarea>
+      <div class="textarea-foot">
+        <span id="char-count">0 / 400文字</span>
+        <button type="button" class="btn-mini" id="btn-clear-text">クリア</button>
+      </div>
+    </div>
+
+    <!-- Step 3: 種類と表示時間 -->
+    <div class="card">
+      <div class="step-label"><span class="step-num">3</span> 種類と消えるまでの時間</div>
+      <div style="font-size:0.72rem;font-weight:800;color:var(--muted);margin-bottom:5px;">種別</div>
+      <div class="option-grid-4" id="cat-group" style="margin-bottom:10px;">
+        <button type="button" class="pill-choice active" data-cat="train">🚃 交通</button>
+        <button type="button" class="pill-choice" data-cat="event">🎪 イベント</button>
+        <button type="button" class="pill-choice" data-cat="info">📢 案内</button>
+        <button type="button" class="pill-choice" data-cat="alert">⚠️ 緊急</button>
+      </div>
+
+      <div style="font-size:0.72rem;font-weight:800;color:var(--muted);margin-bottom:5px;">自動で消える時間</div>
+      <div class="option-grid-4" id="ttl-group">
+        <button type="button" class="pill-choice" data-ttl="5">5分</button>
+        <button type="button" class="pill-choice active" data-ttl="15">15分</button>
+        <button type="button" class="pill-choice" data-ttl="30">30分</button>
+        <button type="button" class="pill-choice" data-ttl="60">60分</button>
+      </div>
+    </div>
+
+    <!-- Step 4: 送信 -->
+    <div class="card">
+      <button type="button" class="btn-send" id="btn-send">📤 AIチェック＆整文して地図に表示</button>
+      <div class="feedback-box" id="send-feedback"></div>
+    </div>
+  </section>
+
+  <p class="app-disclaimer">
+    ※送信内容はAIが安全確認と誤変換補正を行ったうえで地図に表示し、設定時間後に自動消去されます。<br>
+    ※音声認識およびAI整文のため誤りが含まれる場合があります。重要な案内は公式表示等もあわせてご確認ください。
+  </p>
+</main>
+
+<script>
+  // =========================================================
+  // ★ デプロイしたGASのウェブアプリURLをここに貼り付け
+  // =========================================================
+  const GAS_API_URL = "ここにGASウェブアプリURLを貼り付け";
+
+  // 初期中心位置（GPS未取得時のフォールバック：福井駅周辺）
+  const DEFAULT_CENTER = { lat: 36.0613, lng: 136.2233 };
+  const PREF_KEY = "mieana_prefs_v10";
+  const CLIENT_TOKEN_KEY = "mieana_client_token_v10";
+  const OWN_IDS_KEY = "mieana_own_ids_v10";
+  const AUTO_REFRESH_MS = 20000;
+
+  const CAT_META = {
+    train: { icon: "🚃", label: "交通・駅" },
+    event: { icon: "🎪", label: "イベント" },
+    info:  { icon: "📢", label: "お知らせ" },
+    alert: { icon: "⚠️", label: "緊急・防災" }
+  };
+
+  // =========================================================
+  // 状態管理
+  // =========================================================
+  let isDemoMode = false;
+  let activePosts = [];
+  let userPos = null; // { lat, lng, accuracy }
+  let speakLocMode = "gps"; // "gps" | "pin"
+  let pinnedPos = null; // { lat, lng }
+  let selectedCat = "train";
+  let selectedTtl = 15;
+  let autoRefreshOn = true;
+  let autoRefreshTimer = null;
+  let countdownTimer = null;
+  let largeTextMode = false;
+
+  // 本人削除用トークン＆自分の投稿IDリスト
+  let clientToken = "";
+  let ownPostIds = {};
+
+  // 管理者隠し削除モード
+  let brandTapCount = 0;
+  let brandTapTimer = null;
+  let adminMode = false;
+  let adminPass = "";
+
+  // Leafletマップ
+  let mainMap = null;
+  let baseLayerIdx = 0;
+  let currentBaseLayer = null;
+  let userMarker = null;
+  let postMarkersLayer = null;
+
+  let pinMap = null;
+  let pinMarker = null;
+
+  // Web Speech API
+  let recognition = null;
+  let isRecording = false;
+  let speechFinalBuffer = "";
+
+  const BASE_LAYERS = [
+    {
+      label: "🗺️ 淡色",
+      url: "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+      attr: "国土地理院"
+    },
+    {
+      label: "🗺️ 標準",
+      url: "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+      attr: "国土地理院"
+    },
+    {
+      label: "🛰️ 写真",
+      url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+      attr: "国土地理院"
+    }
+  ];
+
+  // =========================================================
+  // 初期化
+  // =========================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    initClientToken();
+    loadPrefs();
+    initMainMap();
+    setupEvents();
+    setupSpeechRecognition();
+    requestGpsPosition(true);
+
+    countdownTimer = setInterval(() => {
+      if (activePosts.length > 0) {
+        const before = activePosts.length;
+        const now = Date.now();
+        activePosts = activePosts.filter(p => p.expiresAt > now);
+        if (activePosts.length !== before) {
+          renderMapMarkers();
+        }
+        renderPostList();
+      }
+    }, 15000);
+
+    if (!isGasUrlConfigured()) {
+      document.getElementById("demo-banner").style.display = "block";
+      document.getElementById("post-list").innerHTML =
+        '<div class="empty-box">GAS URLが未設定です。<br>上の「🧪 デモデータで体験」ボタンを押すと、地図・音声認識・AI安全審査をすぐお試しいただけます。</div>';
+      return;
+    }
+
+    fetchPosts();
+    startAutoRefresh();
+  });
+
+  function isGasUrlConfigured() {
+    return /^https:\/\/script\.google\.com\/macros\/s\/.+/.test(GAS_API_URL);
+  }
+
+  function initClientToken() {
+    try {
+      let tok = localStorage.getItem(CLIENT_TOKEN_KEY);
+      if (!tok) {
+        tok = "tok_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(CLIENT_TOKEN_KEY, tok);
+      }
+      clientToken = tok;
+      ownPostIds = JSON.parse(localStorage.getItem(OWN_IDS_KEY) || "{}");
+    } catch (e) {
+      clientToken = "tok_" + Math.random().toString(36).slice(2, 10);
+      ownPostIds = {};
+    }
+  }
+
+  function saveOwnPostId(id) {
+    ownPostIds[id] = Date.now();
+    try {
+      // 古いID掃除（24時間超）
+      const cutoff = Date.now() - 86400000;
+      Object.keys(ownPostIds).forEach(k => {
+        if (ownPostIds[k] < cutoff) delete ownPostIds[k];
+      });
+      localStorage.setItem(OWN_IDS_KEY, JSON.stringify(ownPostIds));
+    } catch (e) {}
+  }
+
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+      if (saved) {
+        if (saved.largeTextMode) {
+          largeTextMode = true;
+          document.body.classList.add("large-text");
+          updateFontButtonUI();
+        }
+        if (saved.placeName) {
+          document.getElementById("place-name-input").value = saved.placeName;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({
+        largeTextMode: largeTextMode,
+        placeName: document.getElementById("place-name-input").value.trim()
+      }));
+    } catch (e) {}
+  }
+
+  // =========================================================
+  // 地図の初期化（Leaflet + 地理院地図）
+  // =========================================================
+  function initMainMap() {
+    mainMap = L.map("main-map", {
+      zoomControl: true
+    }).setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 15);
+
+    setBaseLayer(0);
+    postMarkersLayer = L.layerGroup().addTo(mainMap);
+  }
+
+  function setBaseLayer(idx) {
+    baseLayerIdx = idx % BASE_LAYERS.length;
+    const cfg = BASE_LAYERS[baseLayerIdx];
+    if (currentBaseLayer) mainMap.removeLayer(currentBaseLayer);
+    currentBaseLayer = L.tileLayer(cfg.url, {
+      attribution: cfg.attr,
+      maxZoom: 18
+    }).addTo(mainMap);
+    document.getElementById("btn-basemap").textContent = cfg.label;
+  }
+
+  function initPinMapIfNeeded() {
+    if (pinMap) {
+      setTimeout(() => pinMap.invalidateSize(), 100);
+      return;
+    }
+    const base = pinnedPos || userPos || DEFAULT_CENTER;
+    pinMap = L.map("pin-map").setView([base.lat, base.lng], 16);
+    L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
+      attribution: "国土地理院",
+      maxZoom: 18
+    }).addTo(pinMap);
+
+    if (pinnedPos) {
+      setSpeakPin(pinnedPos.lat, pinnedPos.lng);
+    }
+
+    pinMap.on("click", (e) => {
+      setSpeakPin(e.latlng.lat, e.latlng.lng);
+    });
+  }
+
+  function setSpeakPin(lat, lng) {
+    pinnedPos = { lat: lat, lng: lng };
+    if (pinMap) {
+      if (pinMarker) pinMarker.setLatLng([lat, lng]);
+      else pinMarker = L.marker([lat, lng]).addTo(pinMap);
+    }
+    updateSpeakLocStatusUI();
+  }
+
+  // =========================================================
+  // GPS位置取得
+  // =========================================================
+  function requestGpsPosition(panToUser) {
+    if (!("geolocation" in navigator)) {
+      document.getElementById("gps-note").textContent = "📍 GPS非対応端末（地図中心を基準に表示）";
+      updateSpeakLocStatusUI();
+      return;
+    }
+
+    document.getElementById("gps-note").textContent = "📍 現在地を取得中...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userPos = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy || 0)
+        };
+        document.getElementById("gps-note").textContent =
+          `📍 現在地取得済（誤差 約${userPos.accuracy}m）`;
+
+        if (userMarker) {
+          userMarker.setLatLng([userPos.lat, userPos.lng]);
+        } else {
+          userMarker = L.circleMarker([userPos.lat, userPos.lng], {
+            radius: 8,
+            fillColor: "#2563eb",
+            color: "#ffffff",
+            weight: 3,
+            fillOpacity: 0.95
+          }).addTo(mainMap).bindPopup("あなたの現在地");
+        }
+
+        if (panToUser) {
+          mainMap.setView([userPos.lat, userPos.lng], 16);
+        }
+        updateSpeakLocStatusUI();
+        renderPostList();
+      },
+      () => {
+        document.getElementById("gps-note").textContent = "📍 GPS未許可（地図上の場所を基準に表示）";
+        updateSpeakLocStatusUI();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+    );
+  }
+
+  function updateSpeakLocStatusUI() {
+    const el = document.getElementById("speak-loc-text");
+    if (speakLocMode === "pin") {
+      if (pinnedPos) {
+        el.textContent = `📌 地図で固定済 (${pinnedPos.lat.toFixed(5)}, ${pinnedPos.lng.toFixed(5)})`;
+      } else {
+        el.textContent = "📌 下の地図をタップして放送場所を固定してください";
+      }
+    } else {
+      if (userPos) {
+        el.textContent = `📍 GPS現在地 (${userPos.lat.toFixed(5)}, ${userPos.lng.toFixed(5)})`;
+      } else {
+        el.textContent = "⚠️ GPS未取得（「再取得」または「地図で場所を固定」を使用）";
+      }
+    }
+  }
+
+  // =========================================================
+  // GAS通信（LGWAN対応：GETを優先、極端に長い時のみPOST）
+  // =========================================================
+  async function callGas(paramsObj) {
+    const qs = Object.keys(paramsObj || {})
+      .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]))
+      .join("&");
+    const getUrl = GAS_API_URL + "?" + qs + "&t=" + Date.now();
+
+    if (getUrl.length <= 1900) {
+      const res = await fetch(getUrl, { cache: "no-store" });
+      return await res.json();
+    }
+
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(paramsObj)
+    });
+    return await res.json();
+  }
+
+  // =========================================================
+  // 一覧取得＆描画
+  // =========================================================
+  async function fetchPosts() {
+    if (isDemoMode) {
+      const now = Date.now();
+      activePosts = activePosts.filter(p => p.expiresAt > now);
+      renderAllViews();
+      return;
+    }
+
+    const btn = document.getElementById("btn-refresh");
+    btn.disabled = true;
+    btn.textContent = "取得中...";
+
+    try {
+      const data = await callGas({ action: "list" });
+      if (data && data.ok) {
+        activePosts = Array.isArray(data.posts) ? data.posts : [];
+        const d = new Date();
+        document.getElementById("last-updated-note").textContent =
+          `更新 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+        renderAllViews();
+      } else {
+        document.getElementById("post-list").innerHTML =
+          '<div class="empty-box">読み込みに失敗しました。「更新」を押してお試しください。</div>';
+      }
+    } catch (e) {
+      document.getElementById("post-list").innerHTML =
+        '<div class="empty-box">通信エラーが発生しました。少し待ってから「更新」を押してください。</div>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "更新";
+    }
+  }
+
+  function renderAllViews() {
+    document.getElementById("active-count-pill").textContent = activePosts.length + "件";
+    renderMapMarkers();
+    renderPostList();
+  }
+
+  function renderMapMarkers() {
+    if (!postMarkersLayer) return;
+    postMarkersLayer.clearLayers();
+
+    activePosts.forEach(p => {
+      if (!isFinite(p.lat) || !isFinite(p.lng)) return;
+      const cat = CAT_META[p.category] || CAT_META.info;
+      const shortHead = (p.headline || p.text || "").slice(0, 14);
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="map-bubble-pin cat-${escapeAttr(p.category || "info")}"><span>${cat.icon}</span><span>${escapeHtml(shortHead)}</span></div>`,
+        iconSize: null,
+        iconAnchor: [40, 16]
+      });
+
+      const rem = formatRemainingTime(p.expiresAt);
+      const isOwn = Boolean(ownPostIds[p.id]);
+      const popupHtml = `
+        <div style="min-width:210px;max-width:270px;">
+          <div style="font-size:0.74rem;font-weight:800;color:#475569;margin-bottom:3px;">
+            ${cat.icon} ${cat.label}${p.placeName ? " ／ " + escapeHtml(p.placeName) : ""}（${rem.label}）
+          </div>
+          <div style="font-size:0.95rem;font-weight:900;color:#0f172a;margin-bottom:4px;">
+            ${escapeHtml(p.headline || "")}
+          </div>
+          <div style="font-size:0.86rem;color:#1e293b;white-space:pre-wrap;">${escapeHtml(p.text)}</div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            ${isOwn ? `<button type="button" class="btn-card-act self-del" onclick="window._mieanaSelfDelete('${escapeAttr(p.id)}')">🗑 取り消す</button>` : ""}
+            ${adminMode ? `<button type="button" class="btn-card-act admin-del" onclick="window._mieanaAdminDelete('${escapeAttr(p.id)}')">🛡 管理者削除</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      L.marker([p.lat, p.lng], { icon: icon })
+        .addTo(postMarkersLayer)
+        .bindPopup(popupHtml);
+    });
+  }
+
+  function renderPostList() {
+    const listEl = document.getElementById("post-list");
+    document.getElementById("active-count-pill").textContent = activePosts.length + "件";
+
+    if (activePosts.length === 0) {
+      listEl.innerHTML =
+        '<div class="empty-box">現在表示中のアナウンスはありません。<br>「🎙️ 話す」タブから駅や会場のアナウンスをテスト発信できます。</div>';
+      return;
+    }
+
+    const refPos = userPos || (mainMap ? { lat: mainMap.getCenter().lat, lng: mainMap.getCenter().lng } : DEFAULT_CENTER);
+
+    const sorted = activePosts.map(p => ({
+      post: p,
+      distM: calcDistanceMeters(refPos.lat, refPos.lng, p.lat, p.lng)
+    })).sort((a, b) => a.distM - b.distM);
+
+    listEl.innerHTML = "";
+    sorted.forEach(({ post: p, distM }) => {
+      const cat = CAT_META[p.category] || CAT_META.info;
+      const rem = formatRemainingTime(p.expiresAt);
+      const isOwn = Boolean(ownPostIds[p.id]);
+      const showRaw = p.aiPolished && p.rawText && p.rawText !== p.text;
+
+      const card = document.createElement("div");
+      card.className = "post-card cat-" + (p.category || "info");
+      card.innerHTML = `
+        <div class="post-meta">
+          <div class="meta-tags">
+            <span class="cat-badge ${escapeAttr(p.category || "info")}">${cat.icon} ${cat.label}</span>
+            ${p.placeName ? `<span class="place-tag">📍 ${escapeHtml(p.placeName)}</span>` : ""}
+          </div>
+          <div class="meta-right">
+            <span>${formatDistance(distM)}</span>
+            <span class="ttl-pill ${rem.soon ? "soon" : ""}">${rem.label}</span>
+          </div>
+        </div>
+        ${p.headline ? `<div class="post-headline">${escapeHtml(p.headline)}</div>` : ""}
+        <div class="post-body">${escapeHtml(p.text)}</div>
+        ${showRaw ? `<details class="raw-details"><summary>🎙️ 元の音声認識テキストを見る</summary><p>${escapeHtml(p.rawText)}</p></details>` : ""}
+        <div class="post-footer">
+          <span class="post-time">発信 ${formatClock(p.createdAt)}${p.aiPolished ? " ・ ✨AI整文済" : ""}</span>
+          <div class="post-actions">
+            <button type="button" class="btn-card-act btn-focus-map">📍 地図</button>
+            ${isOwn ? `<button type="button" class="btn-card-act self-del btn-self-del">🗑 取り消す</button>` : ""}
+            ${adminMode ? `<button type="button" class="btn-card-act admin-del btn-admin-del">🛡 管理者削除</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      card.querySelector(".btn-focus-map").addEventListener("click", () => {
+        mainMap.setView([p.lat, p.lng], 17);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const btnSelf = card.querySelector(".btn-self-del");
+      if (btnSelf) btnSelf.addEventListener("click", () => handleSelfDelete(p.id));
+
+      const btnAdm = card.querySelector(".btn-admin-del");
+      if (btnAdm) btnAdm.addEventListener("click", () => handleAdminDelete(p.id));
+
+      listEl.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // 音声認識（Web Speech API）
+  // =========================================================
+  function setupSpeechRecognition() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      document.getElementById("btn-mic").textContent = "⚠️ このブラウザは音声認識非対応（下の欄から入力可）";
+      document.getElementById("btn-mic").disabled = true;
+      document.getElementById("speech-status").textContent =
+        "iPhoneのSafari・AndroidのChrome等で音声入力が使えます。キーボードのマイク入力も利用できます。";
+      return;
+    }
+
+    recognition = new SpeechRec();
+    recognition.lang = "ja-JP";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onstart = () => {
+      isRecording = true;
+      const btn = document.getElementById("btn-mic");
+      btn.classList.add("recording");
+      btn.textContent = "⏹ 聞き取り中... タップで停止";
+      document.getElementById("speech-status").textContent =
+        "🎙️ マイクに向かって話してください（自動で文字になります）";
+    };
+
+    recognition.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          speechFinalBuffer += transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+      const combined = (speechFinalBuffer + interim).slice(0, 400);
+      const area = document.getElementById("speech-text");
+      area.value = combined;
+      updateCharCountUI();
+    };
+
+    recognition.onerror = (e) => {
+      if (e.error === "not-allowed") {
+        document.getElementById("speech-status").textContent =
+          "⚠️ マイクの利用が許可されていません。ブラウザの設定からマイクを許可してください。";
+      } else if (e.error !== "no-speech" && e.error !== "aborted") {
+        document.getElementById("speech-status").textContent =
+          "⚠️ 音声認識エラー (" + e.error + ")：もう一度押すか手入力でお試しください。";
+      }
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      const btn = document.getElementById("btn-mic");
+      btn.classList.remove("recording");
+      btn.textContent = "🎙️ タップして話し始める";
+      speechFinalBuffer = document.getElementById("speech-text").value;
+      document.getElementById("speech-status").textContent =
+        speechFinalBuffer ? "✅ 聞き取り停止。内容を確認して送信できます。" : "アナウンス時にスマホを口元に近づけると認識精度が上がります";
+    };
+  }
+
+  function toggleRecording() {
+    if (!recognition) return;
+    if (isRecording) {
+      try { recognition.stop(); } catch (e) {}
+    } else {
+      speechFinalBuffer = document.getElementById("speech-text").value;
+      if (speechFinalBuffer && !speechFinalBuffer.endsWith(" ") && !speechFinalBuffer.endsWith("\n")) {
+        speechFinalBuffer += " ";
+      }
+      try { recognition.start(); } catch (e) {}
+    }
+  }
+
+  // =========================================================
+  // アナウンス送信（AI安全審査＆整文 → 地図へ反映）
+  // =========================================================
+  async function handleSendAnnouncement() {
+    if (isRecording && recognition) {
+      try { recognition.stop(); } catch (e) {}
+    }
+
+    const text = document.getElementById("speech-text").value.trim();
+    const placeName = document.getElementById("place-name-input").value.trim();
+    savePrefs();
+
+    if (text.length < 2) {
+      showFeedback("ng", "アナウンス内容を入力または音声認識してください。");
+      return;
+    }
+
+    const targetPos = speakLocMode === "pin" ? pinnedPos : userPos;
+    if (!targetPos) {
+      showFeedback("ng", "放送場所が未設定です。「📍 再取得」または「📌 地図で場所を固定」で指定してください。");
+      return;
+    }
+
+    const btn = document.getElementById("btn-send");
+    btn.disabled = true;
+    btn.textContent = "🤖 AIが安全確認・整文しています...";
+    showFeedback("info", "🤖 Gemini Helium が不適切な表現のチェックと読みやすい整文を行っています...");
+
+    try {
+      let data;
+      if (isDemoMode) {
+        data = simulateDemoPost(text, placeName, targetPos, selectedCat, selectedTtl);
+      } else {
+        data = await callGas({
+          action: "post",
+          text: text,
+          placeName: placeName,
+          lat: targetPos.lat.toFixed(6),
+          lng: targetPos.lng.toFixed(6),
+          category: selectedCat,
+          ttlMin: selectedTtl,
+          deleteToken: clientToken
+        });
+      }
+
+      if (data && data.ok && data.post) {
+        saveOwnPostId(data.post.id);
+        activePosts = [data.post].concat(activePosts.filter(p => p.id !== data.post.id));
+        renderAllViews();
+
+        document.getElementById("speech-text").value = "";
+        speechFinalBuffer = "";
+        updateCharCountUI();
+
+        showFeedbackHtml("ok", `
+          <strong>✅ 地図に表示しました！（${selectedTtl}分後に自動消去）</strong><br>
+          <div style="margin-top:4px;font-weight:800;">【${escapeHtml(data.post.headline)}】</div>
+          <div style="margin-top:2px;">${escapeHtml(data.post.text)}</div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-card-act" onclick="window._mieanaGoMap(${data.post.lat}, ${data.post.lng})">👀 地図で確認する</button>
+            <button type="button" class="btn-card-act self-del" onclick="window._mieanaSelfDelete('${escapeAttr(data.post.id)}')">🗑 いまの投稿を取り消す</button>
+          </div>
+        `);
+
+        sendGaEvent("post_announcement", { category: selectedCat, ttl: selectedTtl });
+      } else {
+        const msg = (data && data.error) || "送信できませんでした。";
+        showFeedback("ng", (data && data.blocked ? "🚫 " : "⚠️ ") + msg);
+      }
+    } catch (err) {
+      showFeedback("ng", "⚠️ 通信エラーが発生しました。電波状況をご確認のうえ再度お試しください。");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "📤 AIチェック＆整文して地図に表示";
+    }
+  }
+
+  // =========================================================
+  // 本人削除 ＆ 管理者隠し削除
+  // =========================================================
+  async function handleSelfDelete(id) {
+    if (!confirm("このアナウンスを取り消して地図から消しますか？")) return;
+    try {
+      if (isDemoMode) {
+        activePosts = activePosts.filter(p => p.id !== id);
+        renderAllViews();
+        return;
+      }
+      const data = await callGas({ action: "delete", id: id, deleteToken: clientToken });
+      if (data && data.ok) {
+        activePosts = activePosts.filter(p => p.id !== id);
+        renderAllViews();
+      } else {
+        alert((data && data.error) || "取り消しに失敗しました。");
+      }
+    } catch (e) {
+      alert("通信エラーで取り消せませんでした。");
+    }
+  }
+
+  async function triggerHiddenAdminPrompt() {
+    if (adminMode) return;
+    const input = prompt("管理者パスワードを入力してください：");
+    if (!input) return;
+
+    if (isDemoMode) {
+      if (input.trim() === "2910") {
+        enableAdminMode("2910");
+      } else {
+        alert("デモモードの管理者パスワードは 2910 です。");
+      }
+      return;
+    }
+
+    try {
+      const data = await callGas({ action: "admin_verify", pass: input.trim() });
+      if (data && data.ok) {
+        enableAdminMode(input.trim());
+      } else {
+        alert((data && data.error) || "パスワードが一致しません。");
+      }
+    } catch (e) {
+      alert("認証通信に失敗しました。");
+    }
+  }
+
+  function enableAdminMode(pass) {
+    adminMode = true;
+    adminPass = pass;
+    document.getElementById("admin-bar").style.display = "block";
+    renderAllViews();
+  }
+
+  function disableAdminMode() {
+    adminMode = false;
+    adminPass = "";
+    document.getElementById("admin-bar").style.display = "none";
+    renderAllViews();
+  }
+
+  async function handleAdminDelete(id) {
+    if (!adminMode) return;
+    if (!confirm("【管理者削除】このアナウンスを強制削除しますか？")) return;
+    try {
+      if (isDemoMode) {
+        activePosts = activePosts.filter(p => p.id !== id);
+        renderAllViews();
+        return;
+      }
+      const data = await callGas({ action: "admin_delete", id: id, pass: adminPass });
+      if (data && data.ok) {
+        activePosts = activePosts.filter(p => p.id !== id);
+        renderAllViews();
+      } else {
+        alert((data && data.error) || "管理者削除に失敗しました。");
+      }
+    } catch (e) {
+      alert("通信エラーが発生しました。");
+    }
+  }
+
+  async function handleAdminClearAll() {
+    if (!adminMode) return;
+    if (!confirm("【管理者操作】現在表示中の全アナウンスをすべて削除しますか？")) return;
+    try {
+      if (isDemoMode) {
+        activePosts = [];
+        renderAllViews();
+        return;
+      }
+      const data = await callGas({ action: "admin_clear_all", pass: adminPass });
+      if (data && data.ok) {
+        activePosts = [];
+        renderAllViews();
+        alert((data.clearedCount || 0) + "件すべて削除しました。");
+      } else {
+        alert((data && data.error) || "全件削除に失敗しました。");
+      }
+    } catch (e) {
+      alert("通信エラーが発生しました。");
+    }
+  }
+
+  // ポップアップ内ボタン用グローバルフック
+  window._mieanaSelfDelete = handleSelfDelete;
+  window._mieanaAdminDelete = handleAdminDelete;
+  window._mieanaGoMap = (lat, lng) => {
+    switchTab("view");
+    setTimeout(() => {
+      mainMap.setView([lat, lng], 17);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 120);
+  };
+
+  // =========================================================
+  // イベント設定
+  // =========================================================
+  function setupEvents() {
+    // 隠し管理者モード（タイトル部分を3秒以内に5回タップ）
+    document.getElementById("brand-area").addEventListener("click", () => {
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 3000);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        triggerHiddenAdminPrompt();
+      }
+    });
+
+    document.getElementById("btn-admin-exit").addEventListener("click", disableAdminMode);
+    document.getElementById("btn-admin-clear-all").addEventListener("click", handleAdminClearAll);
+
+    // 文字サイズ切替
+    document.getElementById("btn-font-size").addEventListener("click", () => {
+      largeTextMode = !largeTextMode;
+      document.body.classList.toggle("large-text", largeTextMode);
+      updateFontButtonUI();
+      savePrefs();
+    });
+
+    // デモモード起動
+    document.getElementById("btn-load-demo").addEventListener("click", loadDemoData);
+
+    // タブ切替
+    document.getElementById("tab-view").addEventListener("click", () => switchTab("view"));
+    document.getElementById("tab-speak").addEventListener("click", () => switchTab("speak"));
+
+    // 地図コントロール
+    document.getElementById("btn-basemap").addEventListener("click", () => setBaseLayer(baseLayerIdx + 1));
+    document.getElementById("btn-locate").addEventListener("click", () => requestGpsPosition(true));
+    document.getElementById("btn-refresh").addEventListener("click", fetchPosts);
+
+    document.getElementById("btn-autorefresh").addEventListener("click", () => {
+      autoRefreshOn = !autoRefreshOn;
+      const btn = document.getElementById("btn-autorefresh");
+      btn.classList.toggle("on", autoRefreshOn);
+      btn.textContent = autoRefreshOn ? "🔄 自動20秒" : "⏸ 自動OFF";
+      if (autoRefreshOn) startAutoRefresh();
+      else stopAutoRefresh();
+    });
+
+    // 話す画面：場所モード切替
+    document.getElementById("btn-loc-gps").addEventListener("click", () => {
+      speakLocMode = "gps";
+      document.getElementById("btn-loc-gps").classList.add("active");
+      document.getElementById("btn-loc-pin").classList.remove("active");
+      document.getElementById("pin-map-wrap").style.display = "none";
+      updateSpeakLocStatusUI();
+    });
+
+    document.getElementById("btn-loc-pin").addEventListener("click", () => {
+      speakLocMode = "pin";
+      document.getElementById("btn-loc-pin").classList.add("active");
+      document.getElementById("btn-loc-gps").classList.remove("active");
+      document.getElementById("pin-map-wrap").style.display = "block";
+      initPinMapIfNeeded();
+      updateSpeakLocStatusUI();
+    });
+
+    document.getElementById("btn-relocate-speak").addEventListener("click", () => {
+      requestGpsPosition(false);
+    });
+
+    // マイク・テキスト
+    document.getElementById("btn-mic").addEventListener("click", toggleRecording);
+    document.getElementById("speech-text").addEventListener("input", () => {
+      speechFinalBuffer = document.getElementById("speech-text").value;
+      updateCharCountUI();
+    });
+
+    document.getElementById("btn-clear-text").addEventListener("click", () => {
+      document.getElementById("speech-text").value = "";
+      speechFinalBuffer = "";
+      updateCharCountUI();
+      document.getElementById("send-feedback").style.display = "none";
+    });
+
+    // カテゴリ選択
+    document.querySelectorAll("#cat-group .pill-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCat = btn.dataset.cat;
+        document.querySelectorAll("#cat-group .pill-choice").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // 消去時間選択
+    document.querySelectorAll("#ttl-group .pill-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedTtl = parseInt(btn.dataset.ttl, 10) || 15;
+        document.querySelectorAll("#ttl-group .pill-choice").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // 送信
+    document.getElementById("btn-send").addEventListener("click", handleSendAnnouncement);
+  }
+
+  function switchTab(tab) {
+    const isView = tab === "view";
+    document.getElementById("tab-view").classList.toggle("active", isView);
+    document.getElementById("tab-speak").classList.toggle("active", !isView);
+    document.getElementById("view-section").style.display = isView ? "block" : "none";
+    document.getElementById("speak-section").style.display = isView ? "none" : "block";
+
+    if (isView && mainMap) {
+      setTimeout(() => mainMap.invalidateSize(), 100);
+    } else if (!isView && speakLocMode === "pin" && pinMap) {
+      setTimeout(() => pinMap.invalidateSize(), 100);
+    }
+  }
+
+  function startAutoRefresh() {
+    stopAutoRefresh();
+    if (!autoRefreshOn || isDemoMode || !isGasUrlConfigured()) return;
+    autoRefreshTimer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchPosts();
+      }
+    }, AUTO_REFRESH_MS);
+  }
+
+  function stopAutoRefresh() {
+    if (autoRefreshTimer) {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = null;
+    }
+  }
+
+  function updateFontButtonUI() {
+    const btn = document.getElementById("btn-font-size");
+    btn.classList.toggle("active", largeTextMode);
+    btn.textContent = largeTextMode ? "🔤 文字：大" : "🔤 文字：標準";
+  }
+
+  function updateCharCountUI() {
+    const len = document.getElementById("speech-text").value.length;
+    document.getElementById("char-count").textContent = len + " / 400文字";
+  }
+
+  function showFeedback(type, msg) {
+    const box = document.getElementById("send-feedback");
+    box.className = "feedback-box " + type;
+    box.textContent = msg;
+  }
+
+  function showFeedbackHtml(type, html) {
+    const box = document.getElementById("send-feedback");
+    box.className = "feedback-box " + type;
+    box.innerHTML = html;
+  }
+
+  // =========================================================
+  // 計算・フォーマットヘルパー
+  // =========================================================
+  function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad;
+    const dLng = (lng2 - lng1) * rad;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatDistance(m) {
+    if (!isFinite(m)) return "";
+    if (m < 1000) return "約" + Math.max(5, Math.round(m / 5) * 5) + "m";
+    return "約" + (m / 1000).toFixed(1) + "km";
+  }
+
+  function formatRemainingTime(expiresAt) {
+    const diffSec = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+    const min = Math.ceil(diffSec / 60);
+    if (min <= 1) return { label: "まもなく終了", soon: true };
+    return { label: "あと" + min + "分", soon: min <= 3 };
+  }
+
+  function formatClock(ts) {
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function sendGaEvent(name, params) {
+    if (typeof gtag === "function") {
+      gtag("event", name, params || {});
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // =========================================================
+  // デモデータ（GAS未接続でも全機能を事前体験可能）
+  // =========================================================
+  function loadDemoData() {
+    isDemoMode = true;
+    stopAutoRefresh();
+    const base = userPos || DEFAULT_CENTER;
+    const now = Date.now();
+
+    activePosts = [
+      {
+        id: "demo_1",
+        headline: "3番線 5分遅れで発車",
+        text: "まもなく3番線に、普通列車・金沢行きが到着します。約5分遅れでの運転となっております。白線の内側でお待ちください。",
+        rawText: "魔物なく3番線に普通列車金沢行きが参ります5分遅れです白線の内側でお待ちください",
+        placeName: "3番ホーム",
+        category: "train",
+        lat: base.lat + 0.00025,
+        lng: base.lng + 0.00018,
+        createdAt: now - 120000,
+        expiresAt: now + 13 * 60000,
+        ttlMin: 15,
+        aiPolished: true
+      },
+      {
+        id: "demo_2",
+        headline: "14時よりステージ開演",
+        text: "まもなく14時より、中央ステージにて開会セレモニーが始まります。お席に余裕がありますので、お近くの方はぜひお集まりください。",
+        rawText: "まもなく14時より中央ステージで開会セレモニーが始まります",
+        placeName: "中央広場ステージ",
+        category: "event",
+        lat: base.lat - 0.00045,
+        lng: base.lng + 0.00062,
+        createdAt: now - 300000,
+        expiresAt: now + 25 * 60000,
+        ttlMin: 30,
+        aiPolished: true
+      },
+      {
+        id: "demo_3",
+        headline: "西口エスカレーター点検中",
+        text: "現在、西口の上りエスカレーターは定期点検のため停止しております。お急ぎの方は隣のエレベーターまたは階段をご利用ください。",
+        rawText: "現在西口のエスカレーター点検中ですエレベーターをお使いください",
+        placeName: "西口改札付近",
+        category: "info",
+        lat: base.lat + 0.00012,
+        lng: base.lng - 0.00055,
+        createdAt: now - 600000,
+        expiresAt: now + 2 * 60000,
+        ttlMin: 15,
+        aiPolished: true
+      }
+    ];
+
+    document.getElementById("demo-banner").style.display = "none";
+    document.getElementById("last-updated-note").textContent = "デモ表示中（管理者パス: 2910）";
+    mainMap.setView([base.lat, base.lng], 16);
+    renderAllViews();
+  }
+
+  function simulateDemoPost(rawText, placeName, pos, category, ttlMin) {
+    if (/(https?:\/\/|セックス|ちんこ|まんこ|殺す|死ね|バカ|0[789]0-?\d{4}-?\d{4})/i.test(rawText)) {
+      return {
+        ok: false,
+        blocked: true,
+        error: "【デモAI審査】不適切な表現または個人情報が含まれているためブロックしました。"
+      };
+    }
+    const clean = rawText.replace(/魔物なく/g, "まもなく").trim();
+    const now = Date.now();
+    return {
+      ok: true,
+      post: {
+        id: "demo_" + now.toString(36),
+        headline: clean.slice(0, 16) + (clean.length > 16 ? "…" : ""),
+        text: clean,
+        rawText: rawText,
+        placeName: placeName,
+        category: category,
+        lat: pos.lat,
+        lng: pos.lng,
+        createdAt: now,
+        expiresAt: now + ttlMin * 60000,
+        ttlMin: ttlMin,
+        aiPolished: true
+      }
+    };
+  }
+</script>
+</body>
+</html>
