@@ -332,15 +332,15 @@
       font-weight: 900;
       white-space: nowrap;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
-      max-width: 190px;
+      max-width: 195px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .map-bubble-pin.cat-train { border-color: #0369a1; background: #f0f9ff; }
-    .map-bubble-pin.cat-event { border-color: #b45309; background: #fffbeb; }
-    .map-bubble-pin.cat-alert { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
-    .map-bubble-pin.cat-info  { border-color: #0f766e; background: #f0fdfa; }
+    .map-bubble-pin.cat-train   { border-color: #0369a1; background: #f0f9ff; }
+    .map-bubble-pin.cat-info    { border-color: #0f766e; background: #f0fdfa; }
+    .map-bubble-pin.cat-weather { border-color: #d97706; background: #fffbeb; }
+    .map-bubble-pin.cat-alert   { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
 
     .map-note {
       margin-top: 6px;
@@ -382,10 +382,10 @@
       background: #fff;
     }
 
-    .post-card.cat-train { border-left-color: #0369a1; }
-    .post-card.cat-event { border-left-color: #d97706; }
-    .post-card.cat-alert { border-left-color: #dc2626; background: #fffafa; }
-    .post-card.cat-info  { border-left-color: #0f766e; }
+    .post-card.cat-train   { border-left-color: #0369a1; }
+    .post-card.cat-info    { border-left-color: #0f766e; }
+    .post-card.cat-weather { border-left-color: #d97706; }
+    .post-card.cat-alert   { border-left-color: #dc2626; background: #fffafa; }
 
     .post-meta {
       display: flex;
@@ -411,10 +411,10 @@
       font-size: 0.7rem;
     }
 
-    .cat-badge.train { background: #e0f2fe; color: #075985; }
-    .cat-badge.event { background: #fef3c7; color: #92400e; }
-    .cat-badge.alert { background: #fee2e2; color: #991b1b; }
-    .cat-badge.info  { background: #ccfbf1; color: #115e59; }
+    .cat-badge.train   { background: #e0f2fe; color: #075985; }
+    .cat-badge.info    { background: #ccfbf1; color: #115e59; }
+    .cat-badge.weather { background: #fef3c7; color: #92400e; }
+    .cat-badge.alert   { background: #fee2e2; color: #991b1b; }
 
     .place-tag {
       background: #f1f5f9;
@@ -423,6 +423,22 @@
       padding: 2px 7px;
       font-weight: 800;
       font-size: 0.7rem;
+    }
+
+    .media-tag {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 800;
+      font-size: 0.68rem;
+    }
+
+    .media-tag.link {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
     }
 
     .meta-right {
@@ -465,8 +481,34 @@
       word-break: break-word;
     }
 
+    /* 関連URL・YouTubeリンクボタン */
+    .post-link-row {
+      margin-top: 9px;
+    }
+
+    .btn-ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+      line-height: 1.25;
+    }
+
+    .btn-ext-link.yt {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
     .raw-details {
-      margin-top: 6px;
+      margin-top: 7px;
       font-size: 0.72rem;
       color: var(--muted);
     }
@@ -618,6 +660,25 @@
       box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
     }
 
+    .url-field-wrap {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .url-field-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .url-field-note {
+      margin-top: 4px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
     /* マイクボタン */
     .mic-btn {
       width: 100%;
@@ -760,7 +821,7 @@
     <div class="brand" id="brand-area" title="みえアナ">
       <h1>📢 みえアナ</h1>
       <span class="brand-sub">見えるアナウンス地図</span>
-      <span class="ver-tag">v1.0</span>
+      <span class="ver-tag">v1.1</span>
     </div>
     <button type="button" class="btn-header" id="btn-font-size">🔤 文字：標準</button>
   </div>
@@ -781,7 +842,7 @@
   <!-- 未設定時のデモ確認バナー -->
   <div class="demo-banner" id="demo-banner">
     <div class="demo-row">
-      <span>🔧 GAS URLが未設定です。本番接続前にデモデータで地図・音声認識・AI審査の動作を体験できます。</span>
+      <span>🔧 GAS URLが未設定です。本番接続前にデモデータで地図・音声認識・URLリンク・AI審査を体験できます。</span>
       <button type="button" class="btn-demo" id="btn-load-demo">🧪 デモデータで体験</button>
     </div>
   </div>
@@ -856,12 +917,12 @@
           id="place-name-input"
           class="text-input"
           maxlength="40"
-          placeholder="場所メモ（任意・例：福井駅 2番ホーム、本部テント）"
+          placeholder="場所メモ（任意・例：福井駅 2番ホーム、福井市内）"
         >
       </div>
     </div>
 
-    <!-- Step 2: 音声認識 -->
+    <!-- Step 2: 音声認識＋関連URL -->
     <div class="card">
       <div class="step-label"><span class="step-num">2</span> マイクに向かって話す（手入力も可）</div>
       <button type="button" class="mic-btn" id="btn-mic">🎙️ タップして話し始める</button>
@@ -878,6 +939,20 @@
         <span id="char-count">0 / 400文字</span>
         <button type="button" class="btn-mini" id="btn-clear-text">クリア</button>
       </div>
+
+      <div class="url-field-wrap">
+        <div class="url-field-label">🔗 関連URL（任意・リンクボタンを表示）</div>
+        <input
+          type="url"
+          id="link-url-input"
+          class="text-input"
+          maxlength="300"
+          placeholder="https://youtube.com/shorts/...（YouTube・官公庁・自治体・note等）"
+        >
+        <div class="url-field-note">
+          ※安全のため、YouTube・官公庁・自治体・気象庁・noteなど許可サイトの https:// URL のみリンク化されます
+        </div>
+      </div>
     </div>
 
     <!-- Step 3: 種類と表示時間 -->
@@ -886,8 +961,8 @@
       <div style="font-size:0.72rem;font-weight:800;color:var(--muted);margin-bottom:5px;">種別</div>
       <div class="option-grid-4" id="cat-group" style="margin-bottom:10px;">
         <button type="button" class="pill-choice active" data-cat="train">🚃 交通</button>
-        <button type="button" class="pill-choice" data-cat="event">🎪 イベント</button>
         <button type="button" class="pill-choice" data-cat="info">📢 案内</button>
+        <button type="button" class="pill-choice" data-cat="weather">🌤️ 天気</button>
         <button type="button" class="pill-choice" data-cat="alert">⚠️ 緊急</button>
       </div>
 
@@ -916,8 +991,9 @@
 <script>
   // =========================================================
   // ★ デプロイしたGASのウェブアプリURLをここに貼り付け
+  //   （※v1.0で設定済みのURLをそのまま貼り替えてください）
   // =========================================================
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbytaQJbRqwZtoPIPi7hrWh2zZZby-c0PTsDmJYBqBwjA0l40r1Oc2WZaw4QOa5W8g1o/exec";
+  const GAS_API_URL = "ここにGASウェブアプリURLを貼り付け";
 
   // 初期中心位置（GPS未取得時のフォールバック：福井駅周辺）
   const DEFAULT_CENTER = { lat: 36.0613, lng: 136.2233 };
@@ -927,10 +1003,10 @@
   const AUTO_REFRESH_MS = 20000;
 
   const CAT_META = {
-    train: { icon: "🚃", label: "交通・駅" },
-    event: { icon: "🎪", label: "イベント" },
-    info:  { icon: "📢", label: "お知らせ" },
-    alert: { icon: "⚠️", label: "緊急・防災" }
+    train:   { icon: "🚃", label: "交通・駅" },
+    info:    { icon: "📢", label: "案内" },
+    weather: { icon: "🌤️", label: "天気・路面" },
+    alert:   { icon: "⚠️", label: "緊急・防災" }
   };
 
   // =========================================================
@@ -1017,7 +1093,7 @@
     if (!isGasUrlConfigured()) {
       document.getElementById("demo-banner").style.display = "block";
       document.getElementById("post-list").innerHTML =
-        '<div class="empty-box">GAS URLが未設定です。<br>上の「🧪 デモデータで体験」ボタンを押すと、地図・音声認識・AI安全審査をすぐお試しいただけます。</div>';
+        '<div class="empty-box">GAS URLが未設定です。<br>上の「🧪 デモデータで体験」ボタンを押すと、地図・音声認識・YouTubeリンク・AI安全審査をすぐお試しいただけます。</div>';
       return;
     }
 
@@ -1047,7 +1123,6 @@
   function saveOwnPostId(id) {
     ownPostIds[id] = Date.now();
     try {
-      // 古いID掃除（24時間超）
       const cutoff = Date.now() - 86400000;
       Object.keys(ownPostIds).forEach(k => {
         if (ownPostIds[k] < cutoff) delete ownPostIds[k];
@@ -1079,6 +1154,32 @@
         placeName: document.getElementById("place-name-input").value.trim()
       }));
     } catch (e) {}
+  }
+
+  // =========================================================
+  // カテゴリ＆安全URLヘルパー
+  // =========================================================
+  function normalizeCategoryKey(cat) {
+    if (cat === "event") return "info";
+    return CAT_META[cat] ? cat : "info";
+  }
+
+  function getSafeDisplayUrl(url) {
+    const s = String(url || "").trim();
+    if (!/^https:\/\/[^\s<>"'`\\]+$/.test(s)) return "";
+    return s;
+  }
+
+  function isYouTubeUrl(url) {
+    return /^https:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\//i.test(String(url || ""));
+  }
+
+  function buildLinkButtonHtml(url) {
+    const safe = getSafeDisplayUrl(url);
+    if (!safe) return "";
+    const isYt = isYouTubeUrl(safe);
+    const label = isYt ? "▶ YouTube動画を見る ↗" : "🔗 関連リンクを見る ↗";
+    return `<div class="post-link-row"><a class="btn-ext-link ${isYt ? "yt" : ""}" href="${escapeAttr(safe)}" target="_blank" rel="noopener noreferrer">${label}</a></div>`;
   }
 
   // =========================================================
@@ -1268,19 +1369,22 @@
 
     activePosts.forEach(p => {
       if (!isFinite(p.lat) || !isFinite(p.lng)) return;
-      const cat = CAT_META[p.category] || CAT_META.info;
+      const catKey = normalizeCategoryKey(p.category);
+      const cat = CAT_META[catKey];
       const shortHead = (p.headline || p.text || "").slice(0, 14);
       const icon = L.divIcon({
         className: "",
-        html: `<div class="map-bubble-pin cat-${escapeAttr(p.category || "info")}"><span>${cat.icon}</span><span>${escapeHtml(shortHead)}</span></div>`,
+        html: `<div class="map-bubble-pin cat-${escapeAttr(catKey)}"><span>${cat.icon}</span><span>${escapeHtml(shortHead)}</span></div>`,
         iconSize: null,
         iconAnchor: [40, 16]
       });
 
       const rem = formatRemainingTime(p.expiresAt);
       const isOwn = Boolean(ownPostIds[p.id]);
+      const linkBtnHtml = buildLinkButtonHtml(p.linkUrl);
+
       const popupHtml = `
-        <div style="min-width:210px;max-width:270px;">
+        <div style="min-width:215px;max-width:275px;">
           <div style="font-size:0.74rem;font-weight:800;color:#475569;margin-bottom:3px;">
             ${cat.icon} ${cat.label}${p.placeName ? " ／ " + escapeHtml(p.placeName) : ""}（${rem.label}）
           </div>
@@ -1288,6 +1392,7 @@
             ${escapeHtml(p.headline || "")}
           </div>
           <div style="font-size:0.86rem;color:#1e293b;white-space:pre-wrap;">${escapeHtml(p.text)}</div>
+          ${linkBtnHtml}
           <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
             ${isOwn ? `<button type="button" class="btn-card-act self-del" onclick="window._mieanaSelfDelete('${escapeAttr(p.id)}')">🗑 取り消す</button>` : ""}
             ${adminMode ? `<button type="button" class="btn-card-act admin-del" onclick="window._mieanaAdminDelete('${escapeAttr(p.id)}')">🛡 管理者削除</button>` : ""}
@@ -1307,7 +1412,7 @@
 
     if (activePosts.length === 0) {
       listEl.innerHTML =
-        '<div class="empty-box">現在表示中のアナウンスはありません。<br>「🎙️ 話す」タブから駅や会場のアナウンスをテスト発信できます。</div>';
+        '<div class="empty-box">現在表示中のアナウンスはありません。<br>「🎙️ 話す」タブから駅やイベント、地域の天気・路面状況をテスト発信できます。</div>';
       return;
     }
 
@@ -1320,18 +1425,26 @@
 
     listEl.innerHTML = "";
     sorted.forEach(({ post: p, distM }) => {
-      const cat = CAT_META[p.category] || CAT_META.info;
+      const catKey = normalizeCategoryKey(p.category);
+      const cat = CAT_META[catKey];
       const rem = formatRemainingTime(p.expiresAt);
       const isOwn = Boolean(ownPostIds[p.id]);
       const showRaw = p.aiPolished && p.rawText && p.rawText !== p.text;
+      const safeUrl = getSafeDisplayUrl(p.linkUrl);
+      const isYt = safeUrl && isYouTubeUrl(safeUrl);
+      const mediaBadgeHtml = safeUrl
+        ? (isYt ? '<span class="media-tag">🎬 動画</span>' : '<span class="media-tag link">🔗 リンク</span>')
+        : "";
+      const linkBtnHtml = buildLinkButtonHtml(safeUrl);
 
       const card = document.createElement("div");
-      card.className = "post-card cat-" + (p.category || "info");
+      card.className = "post-card cat-" + catKey;
       card.innerHTML = `
         <div class="post-meta">
           <div class="meta-tags">
-            <span class="cat-badge ${escapeAttr(p.category || "info")}">${cat.icon} ${cat.label}</span>
+            <span class="cat-badge ${escapeAttr(catKey)}">${cat.icon} ${cat.label}</span>
             ${p.placeName ? `<span class="place-tag">📍 ${escapeHtml(p.placeName)}</span>` : ""}
+            ${mediaBadgeHtml}
           </div>
           <div class="meta-right">
             <span>${formatDistance(distM)}</span>
@@ -1340,6 +1453,7 @@
         </div>
         ${p.headline ? `<div class="post-headline">${escapeHtml(p.headline)}</div>` : ""}
         <div class="post-body">${escapeHtml(p.text)}</div>
+        ${linkBtnHtml}
         ${showRaw ? `<details class="raw-details"><summary>🎙️ 元の音声認識テキストを見る</summary><p>${escapeHtml(p.rawText)}</p></details>` : ""}
         <div class="post-footer">
           <span class="post-time">発信 ${formatClock(p.createdAt)}${p.aiPolished ? " ・ ✨AI整文済" : ""}</span>
@@ -1452,11 +1566,17 @@
     }
 
     const text = document.getElementById("speech-text").value.trim();
+    const linkUrl = document.getElementById("link-url-input").value.trim();
     const placeName = document.getElementById("place-name-input").value.trim();
     savePrefs();
 
     if (text.length < 2) {
       showFeedback("ng", "アナウンス内容を入力または音声認識してください。");
+      return;
+    }
+
+    if (linkUrl && !/^https:\/\/[^\s<>"'`\\]+$/.test(linkUrl)) {
+      showFeedback("ng", "関連URLは https:// で始まる正しい形式で入力してください。");
       return;
     }
 
@@ -1474,9 +1594,9 @@
     try {
       let data;
       if (isDemoMode) {
-        data = simulateDemoPost(text, placeName, targetPos, selectedCat, selectedTtl);
+        data = simulateDemoPost(text, linkUrl, placeName, targetPos, selectedCat, selectedTtl);
       } else {
-        data = await callGas({
+        const reqParams = {
           action: "post",
           text: text,
           placeName: placeName,
@@ -1485,7 +1605,9 @@
           category: selectedCat,
           ttlMin: selectedTtl,
           deleteToken: clientToken
-        });
+        };
+        if (linkUrl) reqParams.linkUrl = linkUrl;
+        data = await callGas(reqParams);
       }
 
       if (data && data.ok && data.post) {
@@ -1494,20 +1616,23 @@
         renderAllViews();
 
         document.getElementById("speech-text").value = "";
+        document.getElementById("link-url-input").value = "";
         speechFinalBuffer = "";
         updateCharCountUI();
 
+        const linkPreview = buildLinkButtonHtml(data.post.linkUrl);
         showFeedbackHtml("ok", `
           <strong>✅ 地図に表示しました！（${selectedTtl}分後に自動消去）</strong><br>
           <div style="margin-top:4px;font-weight:800;">【${escapeHtml(data.post.headline)}】</div>
           <div style="margin-top:2px;">${escapeHtml(data.post.text)}</div>
+          ${linkPreview}
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-card-act" onclick="window._mieanaGoMap(${data.post.lat}, ${data.post.lng})">👀 地図で確認する</button>
             <button type="button" class="btn-card-act self-del" onclick="window._mieanaSelfDelete('${escapeAttr(data.post.id)}')">🗑 いまの投稿を取り消す</button>
           </div>
         `);
 
-        sendGaEvent("post_announcement", { category: selectedCat, ttl: selectedTtl });
+        sendGaEvent("post_announcement", { category: selectedCat, ttl: selectedTtl, has_link: data.post.linkUrl ? "1" : "0" });
       } else {
         const msg = (data && data.error) || "送信できませんでした。";
         showFeedback("ng", (data && data.blocked ? "🚫 " : "⚠️ ") + msg);
@@ -1715,6 +1840,7 @@
 
     document.getElementById("btn-clear-text").addEventListener("click", () => {
       document.getElementById("speech-text").value = "";
+      document.getElementById("link-url-input").value = "";
       speechFinalBuffer = "";
       updateCharCountUI();
       document.getElementById("send-feedback").style.display = "none";
@@ -1855,38 +1981,41 @@
     activePosts = [
       {
         id: "demo_1",
+        headline: "福井市内で初雪・積雪あり",
+        text: "福井市内で初雪が積もっています。歩道にもしっかり雪が残っているので足元にお気をつけください。柴犬との雪中散歩の様子をショート動画でアップしました。",
+        rawText: "福井市内で初雪が積もりました柴犬と雪の中を散歩したショート動画をアップしました",
+        placeName: "福井市内",
+        linkUrl: "https://youtube.com/shorts/qP5OczGrrOk?si=wiilx899wTZOn6kD",
+        category: "weather",
+        lat: base.lat + 0.00025,
+        lng: base.lng + 0.00018,
+        createdAt: now - 120000,
+        expiresAt: now + 28 * 60000,
+        ttlMin: 30,
+        aiPolished: true
+      },
+      {
+        id: "demo_2",
         headline: "3番線 5分遅れで発車",
         text: "まもなく3番線に、普通列車・金沢行きが到着します。約5分遅れでの運転となっております。白線の内側でお待ちください。",
         rawText: "魔物なく3番線に普通列車金沢行きが参ります5分遅れです白線の内側でお待ちください",
         placeName: "3番ホーム",
+        linkUrl: "",
         category: "train",
-        lat: base.lat + 0.00025,
-        lng: base.lng + 0.00018,
-        createdAt: now - 120000,
+        lat: base.lat - 0.00038,
+        lng: base.lng + 0.00052,
+        createdAt: now - 240000,
         expiresAt: now + 13 * 60000,
         ttlMin: 15,
         aiPolished: true
       },
       {
-        id: "demo_2",
-        headline: "14時よりステージ開演",
-        text: "まもなく14時より、中央ステージにて開会セレモニーが始まります。お席に余裕がありますので、お近くの方はぜひお集まりください。",
-        rawText: "まもなく14時より中央ステージで開会セレモニーが始まります",
-        placeName: "中央広場ステージ",
-        category: "event",
-        lat: base.lat - 0.00045,
-        lng: base.lng + 0.00062,
-        createdAt: now - 300000,
-        expiresAt: now + 25 * 60000,
-        ttlMin: 30,
-        aiPolished: true
-      },
-      {
         id: "demo_3",
-        headline: "西口エスカレーター点検中",
-        text: "現在、西口の上りエスカレーターは定期点検のため停止しております。お急ぎの方は隣のエレベーターまたは階段をご利用ください。",
-        rawText: "現在西口のエスカレーター点検中ですエレベーターをお使いください",
-        placeName: "西口改札付近",
+        headline: "午前10時から年末ふるさと市",
+        text: "午前10時より中央広場にて「年末ふるさと市」が始まります。あたたかい飲み物もありますのでぜひお立ち寄りください。",
+        rawText: "午前10時から中央広場で年末ふるさと市が始まります",
+        placeName: "福井駅前広場",
+        linkUrl: "",
         category: "info",
         lat: base.lat + 0.00012,
         lng: base.lng - 0.00055,
@@ -1903,15 +2032,31 @@
     renderAllViews();
   }
 
-  function simulateDemoPost(rawText, placeName, pos, category, ttlMin) {
-    if (/(https?:\/\/|セックス|ちんこ|まんこ|殺す|死ね|バカ|0[789]0-?\d{4}-?\d{4})/i.test(rawText)) {
+  function simulateDemoPost(rawText, linkUrl, placeName, pos, category, ttlMin) {
+    let textBody = rawText;
+    let url = linkUrl;
+    if (!url) {
+      const m = textBody.match(/https:\/\/[^\s　<>「」『』()（）]+/);
+      if (m) {
+        url = m[0];
+        textBody = textBody.replace(m[0], " ").replace(/\s+/g, " ").trim();
+      }
+    }
+    if (url && !/^https:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be|note\.com|[a-z0-9-]+\.github\.io|(?:[a-z0-9-]+\.)*(?:go|lg)\.jp|(?:www3?\.)?nhk\.or\.jp|(?:www\.)?tenki\.jp)(?:\/|$)/i.test(url)) {
+      return {
+        ok: false,
+        blocked: true,
+        error: "【デモ審査】安全のため、関連URLはYouTube・官公庁・自治体・noteなど許可サイトのみ対応しています。"
+      };
+    }
+    if (/(https?:\/\/|セックス|ちんこ|まんこ|殺す|死ね|バカ|0[789]0-?\d{4}-?\d{4})/i.test(textBody)) {
       return {
         ok: false,
         blocked: true,
         error: "【デモAI審査】不適切な表現または個人情報が含まれているためブロックしました。"
       };
     }
-    const clean = rawText.replace(/魔物なく/g, "まもなく").trim();
+    const clean = textBody.replace(/魔物なく/g, "まもなく").trim();
     const now = Date.now();
     return {
       ok: true,
@@ -1919,8 +2064,9 @@
         id: "demo_" + now.toString(36),
         headline: clean.slice(0, 16) + (clean.length > 16 ? "…" : ""),
         text: clean,
-        rawText: rawText,
+        rawText: textBody,
         placeName: placeName,
+        linkUrl: url || "",
         category: category,
         lat: pos.lat,
         lng: pos.lng,
