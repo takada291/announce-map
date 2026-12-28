@@ -792,6 +792,41 @@
       gap: 6px;
     }
 
+    /* 本日の投稿可能回数バー */
+    .quota-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-bottom: 9px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .quota-bar.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .quota-bar.empty {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .quota-count {
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
     .btn-send {
       width: 100%;
       border: none;
@@ -863,7 +898,7 @@
     <div class="brand" id="brand-area" title="みえアナ">
       <h1 id="app-title-text">📢 みえアナ</h1>
       <span class="brand-sub" id="app-sub-text">見えるアナウンス地図</span>
-      <span class="ver-tag">v1.2.1</span>
+      <span class="ver-tag">v1.2.2</span>
     </div>
     <button type="button" class="btn-header" id="btn-font-size">🔤 文字：標準</button>
   </div>
@@ -1026,6 +1061,10 @@
 
     <!-- Step 4: 送信 -->
     <div class="card">
+      <div class="quota-bar" id="quota-bar">
+        <span id="quota-label">📊 本日の投稿可能回数（全体）</span>
+        <span class="quota-count" id="quota-count">確認中...</span>
+      </div>
       <button type="button" class="btn-send" id="btn-send">📤 AIチェック＆4言語翻訳して地図に表示</button>
       <div class="feedback-box" id="send-feedback"></div>
     </div>
@@ -1148,6 +1187,10 @@
       btnCheckMap: "👀 地図で確認する",
       btnUndoNow: "🗑 いまの投稿を取り消す",
       confirmSelfDel: "このアナウンスを取り消して地図から消しますか？",
+      quotaLabel: "📊 本日の投稿可能回数（全体）",
+      quotaLoading: "確認中...",
+      quotaValue: (rem, lim) => `${rem.toLocaleString()}回 / ${lim.toLocaleString()}回`,
+      quotaEmpty: lim => `0回 / ${lim.toLocaleString()}回（本日終了）`,
       disclaimer: "※送信内容はAIが安全確認・誤変換補正および日英中韓4言語への自動翻訳を行ったうえで地図に表示し、設定時間後に自動消去されます。<br>※音声認識およびAI翻訳のため誤りが含まれる場合があります。重要な案内は公式表示等もあわせてご確認ください。"
     },
     en: {
@@ -1242,6 +1285,10 @@
       btnCheckMap: "👀 View on Map",
       btnUndoNow: "🗑 Undo Post",
       confirmSelfDel: "Delete this announcement from the map?",
+      quotaLabel: "📊 Posts remaining today (all)",
+      quotaLoading: "Checking...",
+      quotaValue: (rem, lim) => `${rem.toLocaleString()} / ${lim.toLocaleString()}`,
+      quotaEmpty: lim => `0 / ${lim.toLocaleString()} (Limit reached)`,
       disclaimer: "*Posts are safety-checked, polished, and translated into JA/EN/ZH/KO by AI, then auto-deleted after the timer.<br>*Voice recognition & AI translation may contain errors. Please verify critical info with official notices."
     },
     zh: {
@@ -1336,6 +1383,10 @@
       btnCheckMap: "👀 在地图查看",
       btnUndoNow: "🗑 撤回此条发布",
       confirmSelfDel: "确定要撤回并从地图删除这条广播吗？",
+      quotaLabel: "📊 今日可发布次数（全站）",
+      quotaLoading: "查询中...",
+      quotaValue: (rem, lim) => `${rem.toLocaleString()}次 / ${lim.toLocaleString()}次`,
+      quotaEmpty: lim => `0次 / ${lim.toLocaleString()}次（已达上限）`,
       disclaimer: "※内容经AI安全审核、纠错并自动翻译为日/英/中/韩4种语言后显示在地图上，到期自动清除。<br>※语音识别和AI翻译可能存在误差，重要信息请以现场官方公告为准。"
     },
     ko: {
@@ -1430,6 +1481,10 @@
       btnCheckMap: "👀 지도에서 확인",
       btnUndoNow: "🗑 방금 올린 글 취소",
       confirmSelfDel: "이 안내방송을 취소하고 지도에서 삭제할까요?",
+      quotaLabel: "📊 오늘 발신 가능 횟수(전체)",
+      quotaLoading: "확인 중...",
+      quotaValue: (rem, lim) => `${rem.toLocaleString()}회 / ${lim.toLocaleString()}회`,
+      quotaEmpty: lim => `0회 / ${lim.toLocaleString()}회 (오늘 마감)`,
       disclaimer: "※입력 내용은 AI가 안전 확인 및 일/영/중/한 4개국어 자동 번역 후 지도에 표시하며, 설정 시간 후 자동 삭제됩니다.<br>※음성 인식 및 AI 번역에 오차가 있을 수 있으니 중요한 안내는 공식 표시를 함께 확인해주세요."
     }
   };
@@ -1464,6 +1519,8 @@
   let currentLang = "ja";
   let isDemoMode = false;
   let activePosts = [];
+  let dailyAiUsed = null;
+  let dailyAiLimit = 2000;
   let userPos = null; // { lat, lng, accuracy }
   let gpsState = "loading"; // "loading" | "ok" | "denied" | "unsupported"
   let lastUpdatedClock = "";
@@ -1705,9 +1762,38 @@
     }
 
     document.getElementById("app-disclaimer").innerHTML = tr.disclaimer;
+    updateQuotaUI();
 
     if (userMarker) {
       userMarker.bindPopup(tr.yourPos);
+    }
+  }
+
+  function updateQuotaUI() {
+    const tr = t();
+    const bar = document.getElementById("quota-bar");
+    const labelEl = document.getElementById("quota-label");
+    const countEl = document.getElementById("quota-count");
+    if (!bar || !labelEl || !countEl) return;
+
+    labelEl.textContent = tr.quotaLabel;
+    bar.classList.remove("warn", "empty");
+
+    if (typeof dailyAiUsed !== "number" || !isFinite(dailyAiUsed)) {
+      countEl.textContent = tr.quotaLoading;
+      return;
+    }
+
+    const lim = (typeof dailyAiLimit === "number" && dailyAiLimit > 0) ? dailyAiLimit : 2000;
+    const rem = Math.max(0, lim - dailyAiUsed);
+    if (rem <= 0) {
+      bar.classList.add("empty");
+      countEl.textContent = tr.quotaEmpty(lim);
+    } else {
+      if (rem <= Math.max(100, Math.round(lim * 0.1))) {
+        bar.classList.add("warn");
+      }
+      countEl.textContent = tr.quotaValue(rem, lim);
     }
   }
 
@@ -1929,6 +2015,13 @@
       const data = await callGas({ action: "list" });
       if (data && data.ok) {
         activePosts = Array.isArray(data.posts) ? data.posts : [];
+        if (typeof data.dailyAiUsed === "number" && isFinite(data.dailyAiUsed)) {
+          dailyAiUsed = Math.max(0, data.dailyAiUsed);
+        }
+        if (typeof data.dailyAiLimit === "number" && isFinite(data.dailyAiLimit) && data.dailyAiLimit > 0) {
+          dailyAiLimit = data.dailyAiLimit;
+        }
+        updateQuotaUI();
         const d = new Date();
         lastUpdatedClock =
           `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
@@ -2233,6 +2326,12 @@
       if (data && data.ok && data.post) {
         saveOwnPostId(data.post.id);
         activePosts = [data.post].concat(activePosts.filter(p => p.id !== data.post.id));
+        if (typeof dailyAiUsed === "number" && isFinite(dailyAiUsed)) {
+          dailyAiUsed = Math.min(dailyAiLimit, dailyAiUsed + 1);
+        } else {
+          dailyAiUsed = 1;
+        }
+        updateQuotaUI();
         renderAllViews();
 
         document.getElementById("speech-text").value = "";
@@ -2262,6 +2361,9 @@
       } else {
         const msg = (data && data.error) || t().errSendFail;
         showFeedback("ng", (data && data.blocked ? "🚫 " : "⚠️ ") + msg);
+        if (!isDemoMode) {
+          setTimeout(() => fetchPosts(), 300);
+        }
       }
     } catch (err) {
       showFeedback("ng", t().errSendNet);
@@ -2655,6 +2757,9 @@
       }
     ];
 
+    dailyAiUsed = 2;
+    dailyAiLimit = 2000;
+    updateQuotaUI();
     document.getElementById("demo-banner").style.display = "none";
     document.getElementById("last-updated-note").textContent = "DEMO";
     mainMap.setView([base.lat, base.lng], 16);
