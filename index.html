@@ -863,7 +863,7 @@
     <div class="brand" id="brand-area" title="みえアナ">
       <h1 id="app-title-text">📢 みえアナ</h1>
       <span class="brand-sub" id="app-sub-text">見えるアナウンス地図</span>
-      <span class="ver-tag">v1.2</span>
+      <span class="ver-tag">v1.2.1</span>
     </div>
     <button type="button" class="btn-header" id="btn-font-size">🔤 文字：標準</button>
   </div>
@@ -1497,6 +1497,7 @@
   let pinMarker = null;
 
   // Web Speech API
+  let SpeechRecCtor = null;
   let recognition = null;
   let isRecording = false;
   let speechFinalBuffer = "";
@@ -1612,6 +1613,13 @@
   // =========================================================
   function setLanguage(lang) {
     if (!I18N[lang]) return;
+    if (isRecording && recognition) {
+      try { recognition.stop(); } catch (e) {}
+    }
+    isRecording = false;
+    recognition = null;
+    const micBtn = document.getElementById("btn-mic");
+    if (micBtn) micBtn.classList.remove("recording");
     currentLang = lang;
     savePrefs();
     applyLanguageUI();
@@ -1661,11 +1669,10 @@
 
     document.getElementById("step2-title").textContent = tr.step2;
     const micBtn = document.getElementById("btn-mic");
-    if (!recognition) {
+    if (!SpeechRecCtor) {
       micBtn.textContent = tr.micUnsupported;
       document.getElementById("speech-status").textContent = tr.micUnsupportedHint;
     } else {
-      recognition.lang = tr.speechLocale;
       micBtn.textContent = isRecording ? tr.micStop : tr.micStart;
       if (!isRecording) {
         document.getElementById("speech-status").textContent = tr.micHint;
@@ -2075,18 +2082,22 @@
   // 音声認識（Web Speech API：選択言語に自動連動）
   // =========================================================
   function setupSpeechRecognition() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
+    SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    if (!SpeechRecCtor) {
       document.getElementById("btn-mic").disabled = true;
-      return;
     }
+  }
 
-    recognition = new SpeechRec();
-    recognition.lang = t().speechLocale;
-    recognition.interimResults = true;
-    recognition.continuous = true;
+  // 言語切替後にiOS Safari等で初回言語が残る現象を防ぐため、録音開始ごとに毎回新しく生成する
+  function createSpeechRecognition() {
+    if (!SpeechRecCtor) return null;
+    const rec = new SpeechRecCtor();
+    rec.lang = t().speechLocale;
+    rec.interimResults = true;
+    rec.continuous = true;
 
-    recognition.onstart = () => {
+    rec.onstart = () => {
+      if (recognition !== rec) return;
       isRecording = true;
       const btn = document.getElementById("btn-mic");
       btn.classList.add("recording");
@@ -2094,7 +2105,8 @@
       document.getElementById("speech-status").textContent = t().micListening;
     };
 
-    recognition.onresult = (event) => {
+    rec.onresult = (event) => {
+      if (recognition !== rec) return;
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const transcript = event.results[i][0].transcript;
@@ -2110,7 +2122,8 @@
       updateCharCountUI();
     };
 
-    recognition.onerror = (e) => {
+    rec.onerror = (e) => {
+      if (recognition !== rec) return;
       if (e.error === "not-allowed") {
         document.getElementById("speech-status").textContent = t().micDenied;
       } else if (e.error !== "no-speech" && e.error !== "aborted") {
@@ -2118,8 +2131,10 @@
       }
     };
 
-    recognition.onend = () => {
+    rec.onend = () => {
+      if (recognition !== rec) return;
       isRecording = false;
+      recognition = null;
       const btn = document.getElementById("btn-mic");
       btn.classList.remove("recording");
       btn.textContent = t().micStart;
@@ -2127,19 +2142,36 @@
       document.getElementById("speech-status").textContent =
         speechFinalBuffer ? t().micStoppedOk : t().micHint;
     };
+
+    return rec;
   }
 
   function toggleRecording() {
-    if (!recognition) return;
-    if (isRecording) {
+    if (!SpeechRecCtor) return;
+    if (isRecording && recognition) {
       try { recognition.stop(); } catch (e) {}
-    } else {
-      recognition.lang = t().speechLocale;
-      speechFinalBuffer = document.getElementById("speech-text").value;
-      if (speechFinalBuffer && !speechFinalBuffer.endsWith(" ") && !speechFinalBuffer.endsWith("\n")) {
-        speechFinalBuffer += " ";
-      }
-      try { recognition.start(); } catch (e) {}
+      return;
+    }
+
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+      recognition = null;
+    }
+
+    const rec = createSpeechRecognition();
+    if (!rec) return;
+    recognition = rec;
+
+    speechFinalBuffer = document.getElementById("speech-text").value;
+    if (speechFinalBuffer && !speechFinalBuffer.endsWith(" ") && !speechFinalBuffer.endsWith("\n")) {
+      speechFinalBuffer += " ";
+    }
+    try {
+      rec.start();
+    } catch (e) {
+      isRecording = false;
+      recognition = null;
+      document.getElementById("speech-status").textContent = t().micErr(e.name || "start");
     }
   }
 
